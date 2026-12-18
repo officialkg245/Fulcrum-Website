@@ -10,6 +10,13 @@ export default defineConfig({
     host: true,
     port: 5173,
     strictPort: true,
+    watch: {
+      // Loose photos/PDFs in the project root aren't part of the site, and
+      // OneDrive locks them while syncing, which crashes the file watcher.
+      ignored: (file) =>
+        path.dirname(path.resolve(file)) === __dirname &&
+        /\.(jpe?g|png|webp|pdf|pptx)$/i.test(file),
+    },
     proxy: {
       "/api": "http://localhost:5174",
     },

@@ -8,7 +8,7 @@ import {
   useLocation,
   useParams,
 } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 import {
   ArrowRight,
@@ -1541,6 +1541,100 @@ function ForgeExpertBadge({ className = "", compact = false }) {
   );
 }
 
+// LinkedIn event recap, shown as a pop-up card on the homepage hero.
+// Set url to "" to turn the pop-up off.
+const FEATURED_EVENT = {
+  url: "https://www.linkedin.com/events/7537087143161294848/",
+  title: "", // optional: the event's name; leave "" to use the default headline
+};
+
+function EventRecapPopup() {
+  const storageKey = "fulcrum_event_popup_dismissed";
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem(storageKey) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 900);
+    return () => clearTimeout(t);
+  }, []);
+
+  const close = () => {
+    setDismissed(true);
+    try {
+      sessionStorage.setItem(storageKey, "1");
+    } catch {}
+  };
+
+  if (!FEATURED_EVENT.url) return null;
+
+  return (
+    <AnimatePresence>
+      {ready && !dismissed ? (
+        <motion.aside
+          key="event-recap"
+          aria-label="LinkedIn event recap"
+          initial={{ opacity: 0, y: -14, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -10, scale: 0.98 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-20 mb-6 w-full max-w-[440px] lg:absolute lg:right-6 lg:top-5 lg:mb-0"
+        >
+          <div className="group relative overflow-hidden rounded-2xl border border-[#D6A21E]/30 bg-white/[0.06] shadow-[0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl transition hover:border-[#D6A21E]/55 hover:bg-white/[0.09]">
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D6A21E]/80 to-transparent" />
+            <a
+              href={FEATURED_EVENT.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-4 p-3 pr-12"
+            >
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10">
+                <img
+                  src="/backdrops/blogs-presenting.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="h-full w-full object-cover object-[50%_28%] saturate-[0.85] transition-transform duration-500 group-hover:scale-110"
+                  draggable={false}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
+                <span className="absolute bottom-1 left-1 grid h-5 w-5 place-items-center rounded-md bg-[#0A66C2] text-white shadow">
+                  <Linkedin size={11} />
+                </span>
+              </div>
+              <div className="min-w-0">
+                <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F2D27A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D6A21E] shadow-[0_0_10px_rgba(214,162,30,0.8)]" />
+                  Event recap
+                </p>
+                <p className="mt-1 text-[15px] font-bold leading-snug text-white">
+                  {FEATURED_EVENT.title || "Missed our live LinkedIn session?"}
+                </p>
+                <p className="mt-0.5 inline-flex items-center gap-1 text-[13px] font-semibold text-[#D6A21E]">
+                  See the recap
+                  <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+                </p>
+              </div>
+            </a>
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Dismiss event recap"
+              className="absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-full text-white/55 transition hover:bg-white/10 hover:text-white"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        </motion.aside>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
 function Home() {
   const li = useLinkedInPosts({
     companyId: linkedInCompanyId,
@@ -1619,6 +1713,7 @@ function Home() {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[#F3EFE6]" />
 
         <div className="relative max-w-7xl mx-auto px-6 py-20 sm:py-24 lg:pt-28 lg:pb-6">
+          <EventRecapPopup />
           <div className="grid lg:grid-cols-3 gap-10 items-start">
             {/* Left luxury copy */}
             <div className="lg:col-span-2 pt-8 sm:pt-10 lg:pt-11">
@@ -1808,6 +1903,21 @@ function Home() {
       <section className="px-6 pb-16">
         <div className="max-w-7xl mx-auto">
           <div className="relative overflow-hidden rounded-3xl border border-black/10 bg-gradient-to-br from-white via-[#FFF7E6] to-[#F3EFE6] text-[#121212] shadow-[0_30px_90px_rgba(214,162,30,0.14)]">
+            {/* team photo backdrop (blended) */}
+            <div
+              className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[65%]"
+              style={{ maskImage: "linear-gradient(to right, transparent 0%, black 60%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 60%)" }}
+              aria-hidden="true"
+            >
+              <img
+                src="/backdrops/team-meeting.jpg"
+                alt=""
+                className="h-full w-full object-cover object-[40%_35%] opacity-[0.2] md:opacity-[0.55] saturate-[0.8]"
+                loading="lazy"
+                draggable={false}
+              />
+              <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#F3EFE6]/85 to-transparent" />
+            </div>
             {/* ambient accents */}
             <div className="pointer-events-none absolute inset-0">
               <div className="absolute -top-44 -right-40 w-[640px] h-[640px] bg-[#D6A21E]/16 rotate-12 rounded-[110px] blur-[70px]" />
@@ -2320,6 +2430,22 @@ function About() {
               <line x1="-10%" y1="85%" x2="110%" y2="65%" />
             </g>
           </svg>
+        </div>
+
+        {/* team photo backdrop (blended, right side) */}
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[58%]"
+          style={{ maskImage: "linear-gradient(to right, transparent 0%, black 55%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 55%)" }}
+          aria-hidden="true"
+        >
+          <img
+            src="/backdrops/desk-work.jpg"
+            alt=""
+            className="h-full w-full object-cover object-[45%_40%] opacity-[0.22] md:opacity-[0.8] saturate-[0.85]"
+            draggable={false}
+          />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F3EFE6] to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#F3EFE6]/80 to-transparent" />
         </div>
 
         <div className="relative max-w-7xl mx-auto px-6 py-20 md:py-24">
@@ -2854,6 +2980,36 @@ function Blogs() {
             <rect width="100%" height="100%" fill="url(#hero-dots-blogs)" />
           </svg>
         </div>
+
+        {/* team photo backdrops (edge strips framing the title) */}
+          <div
+            className="pointer-events-none absolute inset-y-0 left-0 hidden md:block w-[30%] lg:w-[27%]"
+            style={{ maskImage: "linear-gradient(to left, transparent 0%, black 70%)", WebkitMaskImage: "linear-gradient(to left, transparent 0%, black 70%)" }}
+            aria-hidden="true"
+          >
+            <img
+              src="/backdrops/blogs-discussion.jpg"
+              alt=""
+              className="h-full w-full object-cover object-[30%_35%] opacity-[0.55] saturate-[0.8]"
+              draggable={false}
+            />
+            <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#F3EFE6]/80 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#F3EFE6] to-transparent" />
+          </div>
+          <div
+            className="pointer-events-none absolute inset-y-0 right-0 hidden md:block w-[30%] lg:w-[27%]"
+            style={{ maskImage: "linear-gradient(to right, transparent 0%, black 70%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 70%)" }}
+            aria-hidden="true"
+          >
+            <img
+              src="/backdrops/blogs-presenting.jpg"
+              alt=""
+              className="h-full w-full object-cover object-[50%_30%] opacity-[0.55] saturate-[0.8]"
+              draggable={false}
+            />
+            <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#F3EFE6]/80 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#F3EFE6] to-transparent" />
+          </div>
 
         <div className="relative max-w-7xl mx-auto px-6 py-24 md:py-28">
           <div className="max-w-3xl mx-auto text-center">
@@ -3460,6 +3616,22 @@ function Services() {
             </g>
           </svg>
         </div>
+        {/* team photo backdrop (blended, right side) */}
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[62%]"
+          style={{ maskImage: "linear-gradient(to right, transparent 0%, black 60%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 60%)" }}
+          aria-hidden="true"
+        >
+          <img
+            src="/backdrops/strategy-session.jpg"
+            alt=""
+            className="h-full w-full object-cover object-[55%_30%] opacity-[0.18] md:opacity-[0.45] saturate-[0.7]"
+            draggable={false}
+          />
+          <div className="absolute inset-0 bg-[radial-gradient(700px_420px_at_75%_20%,rgba(214,162,30,0.14),transparent_65%)]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#F3EFE6]" />
+        </div>
+
         <div className="relative max-w-7xl mx-auto px-6 py-24">
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-white/75 bg-white/10 px-4 py-2 rounded-full">
@@ -4230,6 +4402,22 @@ function Industries() {
           <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent via-[#F3EFE6]/75 to-[#F3EFE6]" />
         </div>
 
+        {/* team photo backdrop (blended, right side) */}
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[62%]"
+          style={{ maskImage: "linear-gradient(to right, transparent 0%, black 60%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 60%)" }}
+          aria-hidden="true"
+        >
+          <img
+            src="/backdrops/industries-meeting.jpg"
+            alt=""
+            className="h-full w-full object-cover object-[35%_40%] opacity-[0.18] md:opacity-[0.45] saturate-[0.7]"
+            draggable={false}
+          />
+          <div className="absolute inset-0 bg-[radial-gradient(700px_420px_at_75%_20%,rgba(214,162,30,0.12),transparent_65%)]" />
+          <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent via-[#F3EFE6]/75 to-[#F3EFE6]" />
+        </div>
+
         <div className="relative max-w-7xl mx-auto px-6 py-24">
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-white/75 bg-white/10 px-4 py-2 rounded-full">
@@ -4465,6 +4653,22 @@ function IndustriesGovernment() {
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute inset-0 bg-[radial-gradient(980px_620px_at_22%_12%,rgba(214,162,30,0.20),transparent_60%),radial-gradient(760px_560px_at_80%_30%,rgba(255,255,255,0.08),transparent_62%),radial-gradient(900px_700px_at_50%_110%,rgba(0,0,0,0.70),transparent_55%)]" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/70 to-black/72" />
+          <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent via-[#F3EFE6]/75 to-[#F3EFE6]" />
+        </div>
+
+        {/* team photo backdrop (blended, right side) */}
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[62%]"
+          style={{ maskImage: "linear-gradient(to right, transparent 0%, black 60%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 60%)" }}
+          aria-hidden="true"
+        >
+          <img
+            src="/backdrops/government-briefing.jpg"
+            alt=""
+            className="h-full w-full object-cover object-[40%_35%] opacity-[0.18] md:opacity-[0.45] saturate-[0.7]"
+            draggable={false}
+          />
+          <div className="absolute inset-0 bg-[radial-gradient(700px_420px_at_75%_20%,rgba(214,162,30,0.12),transparent_65%)]" />
           <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent via-[#F3EFE6]/75 to-[#F3EFE6]" />
         </div>
 
@@ -6286,6 +6490,22 @@ function CaseStudies() {
           </svg>
         </div>
 
+        {/* team photo backdrop (blended, right side) */}
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[62%]"
+          style={{ maskImage: "linear-gradient(to right, transparent 0%, black 55%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 55%)" }}
+          aria-hidden="true"
+        >
+          <img
+            src="/backdrops/case-review.jpg"
+            alt=""
+            className="h-full w-full object-cover object-[45%_35%] opacity-[0.2] md:opacity-[0.75] saturate-[0.85]"
+            draggable={false}
+          />
+          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#F3EFE6]/80 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#F3EFE6] to-transparent" />
+        </div>
+
         <div className="relative max-w-7xl mx-auto px-6 py-20 md:py-24">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div className="max-w-xl">
@@ -6758,6 +6978,21 @@ function Academy() {
       {/* Academy Hero (unique vs Services) */}
       <section className="relative overflow-hidden border-b border-black/10 bg-[#F3EFE6]">
         <div className="absolute inset-0 pointer-events-none">
+          {/* team photo backdrop (full-bleed, faint) */}
+          <div
+            className="absolute inset-y-0 right-0 w-full md:w-[42%] lg:w-[36%]"
+            style={{ maskImage: "linear-gradient(to right, transparent 0%, black 55%)", WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 55%)" }}
+          >
+            <img
+              src="/backdrops/coaching-call.jpg"
+              alt=""
+              aria-hidden="true"
+              className="h-full w-full object-cover object-[60%_30%] opacity-[0.15] md:opacity-[0.6] saturate-[0.8]"
+              draggable={false}
+            />
+            <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#F3EFE6]/80 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#F3EFE6] to-transparent" />
+          </div>
           {/* tonal wash */}
           <div className="absolute inset-0 opacity-[0.35] [background:radial-gradient(circle_at_20%_0%,rgba(214,162,30,0.28),transparent_48%),radial-gradient(circle_at_85%_18%,rgba(0,0,0,0.10),transparent_55%),radial-gradient(circle_at_50%_110%,rgba(214,162,30,0.18),transparent_52%)]" />
           {/* subtle grid */}
