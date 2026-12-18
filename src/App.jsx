@@ -2663,7 +2663,7 @@ const team = [
     description:
       "Leads company vision, strategy, and execution. Focused on building scalable sales systems and developing high-performing leaders.",
     linkedin: "https://www.linkedin.com/in/reecetheriot/",
-    img: "/team/reece.png",
+    img: "/team/reece.jpg",
   },
   {
     name: "Tristin Tauzin",
@@ -2671,7 +2671,7 @@ const team = [
     description:
       "Leads recruiting, onboarding, and talent development while supporting client growth initiatives.",
     linkedin: "https://www.linkedin.com/in/tristin-tauzin-6225b8164/",
-    img: "/team/tristin.png",
+    img: "/team/tristin.jpg",
   },
   {
     name: "Patrick Hundley",
@@ -2679,7 +2679,7 @@ const team = [
     description:
       "Designs and manages internal systems and client operations to ensure consistency, performance, and accountability across accounts.",
     linkedin: "https://www.linkedin.com/in/patrick-hundley-78a38313b/",
-    img: "/team/patrick.png",
+    img: "/team/patrick.jpg",
   },
   {
     name: "Lauren Day",
@@ -2701,7 +2701,7 @@ const team = [
     role: "Project Manager",
     description:
       "Leads client initiatives and execution cadence to keep projects on track and outcomes measurable.",
-    img: "/team/christian.png",
+    img: "/team/christian.jpg",
     objectPosition: "50% 24%",
   },
   {
@@ -2709,7 +2709,7 @@ const team = [
     role: "Project Manager",
     description:
       "Coordinates delivery across accounts and helps teams turn strategy into consistent, accountable execution.",
-    img: "/team/emanuel.png",
+    img: "/team/emanuel.jpg",
     objectPosition: "50% 18%",
   },
   {
@@ -2717,7 +2717,7 @@ const team = [
     role: "Media Manager",
     description:
       "Owns media execution and content systems that support Fulcrum’s brand presence and client outreach.",
-    img: "/team/keijae.png",
+    img: "/team/keijae.jpg",
     objectPosition: "50% 16%",
   },
   {
@@ -2725,7 +2725,7 @@ const team = [
     role: "Project Manager",
     description:
       "Drives project delivery and client coordination so initiatives move from plan to measurable results.",
-    img: "/team/aaron.png",
+    img: "/team/aaron.jpg",
     objectPosition: "50% 12%",
   },
   {
@@ -2733,8 +2733,13 @@ const team = [
     role: "Project Manager",
     description:
       "Supports client execution and keeps sales and marketing initiatives organized, paced, and accountable.",
-    img: "/team/jacob.png",
+    img: "/team/jacob.jpg",
     objectPosition: "50% 15%",
+  },
+  {
+    name: "Kirstianna Bounds",
+    role: "Team Member",
+    img: "/team/kirstianna-bounds.jpg",
   },
 ];
 
@@ -9910,8 +9915,8 @@ const apprentices = [
   },
   {
     name: "Kirstianna Bounds",
-    role: "Apprentice",
-    img: "",
+    role: "Team Member",
+    img: "/team/kirstianna-bounds.jpg",
   },
 ];
 
